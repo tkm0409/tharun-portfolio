@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Round 4 preview · The Maker · Tharun Kumar Maddala</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --ivory:#F5F2EB; --ink:#222321; --terra:#C87952; --sage:#A7A99D; --sand:#DDD7CA;
+  --ink-2:#4A4A45; --ink-3:#7B7B73;
+  --serif:'Newsreader',Georgia,serif; --sans:'Hanken Grotesk',system-ui,sans-serif;
+  --slow:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ivory);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{width:min(1240px,100% - 56px);margin-inline:auto}
+.note{position:fixed;right:10px;bottom:10px;z-index:50;font:500 12px var(--sans);background:var(--ink);color:var(--ivory);padding:6px 10px;border-radius:6px}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:28px 0;border-bottom:1px solid var(--sand)}
+.top .name{font:400 22px/1 var(--serif);letter-spacing:-.01em;text-decoration:none}
+.top nav{display:flex;gap:28px;font-size:15px}
+.top nav a{text-decoration:none;color:var(--ink-2);background:linear-gradient(var(--terra),var(--terra)) 0 100%/0 1px no-repeat;transition:background-size .6s var(--slow),color .3s}
+.top nav a:hover{color:var(--ink);background-size:100% 1px}
+
+/* hero: asymmetric editorial grid */
+.hero{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding:72px 0 56px;align-items:end;min-height:calc(100svh - 90px)}
+.hero .status{grid-column:1/8;font-size:15px;color:var(--ink-2);display:flex;gap:10px;align-items:center;margin-bottom:30px;align-self:start}
+.hero .status i{width:6px;height:6px;border-radius:50%;background:var(--terra)}
+.hero h1{grid-column:1/9;font:300 clamp(48px,6.6vw,104px)/.98 var(--serif);letter-spacing:-.03em}
+.hero h1 .l{display:block;opacity:0;transform:translateY(14px);animation:rise 1.4s var(--slow) forwards}
+.hero h1 .l:nth-child(2){animation-delay:.25s}.hero h1 .l:nth-child(3){animation-delay:.5s}
+.hero h1 em{font-style:italic;font-weight:300}
+@keyframes rise{to{opacity:1;transform:none}}
+.hero .side{grid-column:9/13;grid-row:1/4;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end}
+.hero .lede{grid-column:1/6;margin-top:40px;color:var(--ink-2);font-size:18px;max-width:44ch;opacity:0;animation:rise 1.4s .8s var(--slow) forwards}
+.hero .lede b{color:var(--ink);font-weight:500}
+.hero .links{grid-column:7/13;margin-top:40px;display:flex;gap:28px;justify-content:flex-end;align-items:center;opacity:0;animation:rise 1.4s 1s var(--slow) forwards}
+.link{font-size:16px;font-weight:500;text-decoration:none;display:inline-flex;gap:10px;align-items:center;padding-bottom:3px;border-bottom:1px solid var(--ink);transition:gap .5s var(--slow)}
+.link:hover{gap:16px}
+.link.soft{border-color:var(--sand);color:var(--ink-2)}
+.link.soft:hover{border-color:var(--terra);color:var(--ink)}
+
+/* The Maker */
+.maker{width:100%;height:auto;overflow:visible}
+.maker .ln{stroke-dasharray:1;stroke-dashoffset:1}
+.maker .fl{opacity:0;transition:opacity 1.2s var(--slow)}
+.maker.drawn .ln{stroke-dashoffset:0;transition:stroke-dashoffset 2.4s var(--slow)}
+.maker.drawn .fl{opacity:1;transition-delay:1.4s}
+.maker .head{transform-box:fill-box;transform-origin:50% 90%;transition:transform 1.2s var(--slow)}
+.maker .eyes{transform-box:fill-box;transform-origin:50% 50%}
+.maker .eyes.blink{animation:blink .22s ease-in-out}
+@keyframes blink{50%{transform:scaleY(.1)}}
+.maker .flap{transform-box:fill-box;transform-origin:50% 0;transition:transform .9s var(--slow)}
+.cap{font-size:14px;color:var(--ink-3);margin-top:10px}
+
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:34px 0 0;border-top:1px solid var(--sand)}
+.facts b{display:block;font:300 46px/1 var(--serif);letter-spacing:-.02em;margin-bottom:8px}
+.facts span{font-size:15px;color:var(--ink-3)}
+
+/* style sheet section for approval */
+.sheet{padding:140px 0 120px}
+.sheet h2{font:300 clamp(34px,3.6vw,52px)/1.05 var(--serif);letter-spacing:-.02em;max-width:18ch}
+.sheet p.intro{color:var(--ink-2);max-width:56ch;margin:18px 0 56px}
+.poses{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pose{border-top:1px solid var(--sand);padding-top:18px}
+.pose .t{font:400 22px/1.2 var(--serif)}
+.pose .d{font-size:15px;color:var(--ink-3);margin-top:4px}
+.pose .art{margin-top:24px;max-width:300px}
+.env-note{position:absolute;opacity:0;transform:translateY(6px);transition:opacity .8s var(--slow),transform .8s var(--slow);font:400 15px var(--serif);font-style:italic;color:var(--ink);background:var(--ivory);padding:6px 10px;border:1px solid var(--sand);border-radius:4px;pointer-events:none;white-space:nowrap}
+.pose.mail{position:relative}
+.pose.mail:hover .flap{transform:scaleY(-1)}
+.pose.mail:hover .env-note{opacity:1;transform:none}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,200%);background:var(--ink);color:var(--ivory);font-size:14px;padding:10px 16px;border-radius:8px;transition:transform .6s var(--slow);z-index:60}
+.toast.on{transform:translate(-50%,0)}
+
+/* mobile: its own composition, not a squeezed desktop */
+@media (max-width:860px){
+  .top nav{gap:16px;font-size:14px}.top nav a:nth-child(2){display:none}
+  .hero{display:block;min-height:0;padding-top:28px}
+  .hero .side{display:flex;flex-direction:row;align-items:flex-end;gap:12px;margin:0 0 18px -6px}
+  .hero .side .maker{width:46%;max-width:190px}
+  .hero .side .cap{margin:0 0 18px}
+  .hero .status{margin-bottom:18px}
+  .hero h1{font-size:clamp(44px,12vw,60px)}
+  .hero h1 .l{display:inline}
+  .hero .side{justify-content:flex-end;margin:0 0 6px}
+  .hero .links{justify-content:flex-start;flex-wrap:wrap;margin-top:28px}
+  .facts{grid-template-columns:1fr 1fr;row-gap:28px}
+  .poses{grid-template-columns:1fr;gap:48px}
+  .pose .art{max-width:240px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .hero h1 .l,.hero .lede,.hero .links{opacity:1;transform:none}
+  .maker .ln{stroke-dashoffset:0}.maker .fl{opacity:1}
+}
+</style>
+</head>
+<body>
+<span class="note">Rough preview · round 4 · style check</span>
+<div class="wrap">
+  <header class="top">
+    <a class="name" href="#top">Tharun Kumar Maddala</a>
+    <nav><a href="#poses">Work</a><a href="#poses">Experience</a><a href="#poses">Contact</a></nav>
+  </header>
+
+  <section class="hero" id="top">
+    <p class="status"><i aria-hidden="true"></i>Hyderabad · Open to remote &amp; hybrid roles</p>
+    <h1><span class="l">I build agentic </span><span class="l">AI systems that hold </span><span class="l">up in <em>production.</em></span></h1>
+    <div class="side" id="heroMaker"></div>
+    <p class="lede"><b>AI Engineer Lead</b> at <b>Accenture</b>. I take agentic systems from proof of concept to rollout: multi-agent orchestration, LLMs grounded in live enterprise data, and guardrails that keep them honest.</p>
+    <div class="links">
+      <a class="link" href="#poses">See selected work <span aria-hidden="true">→</span></a>
+      <button class="link soft" data-copy>Copy email</button>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="Highlights">
+    <div><b>4+</b><span>Years in enterprise</span></div>
+    <div><b>80%</b><span>Fewer support tickets</span></div>
+    <div><b>97%</b><span>Requirement accuracy</span></div>
+    <div><b>100K+</b><span>Users reached</span></div>
+  </section>
+
+  <section class="sheet" id="poses">
+    <h2>The Maker, three poses for your approval</h2>
+    <p class="intro">One hand-drawn character, one line weight, one bag of tools. Once you approve the style I'll draw the remaining poses for skills and projects in exactly the same hand.</p>
+    <div class="poses">
+      <div class="pose"><div class="t">Hero</div><div class="d">Sitting beside the introduction, thinking before making.</div><div class="art" data-pose="sit"></div></div>
+      <div class="pose"><div class="t">About</div><div class="d">Examining a few abstract shapes with a magnifying glass.</div><div class="art" data-pose="look"></div></div>
+      <div class="pose mail"><div class="t">Contact</div><div class="d">Holding a small envelope. Hover it to open the flap.</div><div class="art" data-pose="mail"></div><span class="env-note" id="envNote">m.tharunkumar0409@gmail.com</span></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status">Email copied</div>
+
+<script src="maker.js"></script>
+<script>
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.getElementById('heroMaker').insertAdjacentHTML('afterbegin', maker('sit', 'hero-maker'));
+document.querySelectorAll('[data-pose]').forEach(el => el.innerHTML = maker(el.dataset.pose));
+
+// place the envelope note just above the envelope
+const mailPose = document.querySelector('.pose.mail'), note = document.getElementById('envNote');
+function placeNote(){ const env = mailPose.querySelector('.env').getBoundingClientRect(), p = mailPose.getBoundingClientRect();
+  note.style.left = (env.left - p.left - 40) + 'px'; note.style.top = (env.top - p.top - 42) + 'px'; }
+addEventListener('load', placeNote); addEventListener('resize', placeNote);
+
+// each Maker draws itself once, when it first comes into view
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); } }), { threshold: .3 });
+document.querySelectorAll('.maker').forEach(m => reduce ? m.classList.add('drawn') : io.observe(m));
+
+// a slow head tilt toward the cursor when it comes near; nothing else moves
+const makers = [...document.querySelectorAll('.maker')];
+addEventListener('pointermove', e => {
+  for (const m of makers) {
+    const r = m.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .3;
+    const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy);
+    const h = m.querySelector('.head');
+    h.style.transform = d < 420 ? `rotate(${Math.max(-9, Math.min(9, dx / 30))}deg) translateY(${Math.max(-2, Math.min(2, dy / 120))}px)` : '';
+  }
+});
+// an occasional blink
+function blink(){ makers.forEach(m => { const e = m.querySelector('.eyes'); e.classList.remove('blink'); void e.getBBox(); e.classList.add('blink'); });
+  setTimeout(blink, 3500 + Math.random() * 4000); }
+if (!reduce) setTimeout(blink, 3000);
+
+// copy email
+const EMAIL = 'm.tharunkumar0409@gmail.com', toast = document.getElementById('toast');
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(EMAIL); } catch { const t = document.createElement('textarea'); t.value = EMAIL; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => toast.classList.remove('on'), 1800);
+}));
+</script>
+</body>
+</html>
