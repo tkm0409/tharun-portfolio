@@ -4,19 +4,19 @@ import { certifications } from '../data/site';
 const total = certifications.reduce((n, g) => n + g.items.length, 0);
 const top = new Set(['Professional', 'Expert']);
 ---
-<section class="block" id="certifications">
+<section class="sec" id="certifications" aria-labelledby="cert-h">
   <div class="wrap">
-    <div class="sec-head" data-reveal>
-      <div>
-        <div class="eyebrow">Certifications · {total}</div>
-        <h2>Verified, not just <span class="serif">claimed.</span></h2>
+    <div class="sec-head">
+      <div data-reveal>
+        <div class="kicker"><span class="idx">05</span>Certifications · {total}</div>
+        <h2 id="cert-h">Verified, not just <span class="it">claimed.</span></h2>
       </div>
-      <p>Across Anthropic, AWS, Microsoft and Automation Anywhere, from foundations up to professional and expert level. Every one links to its public credential.</p>
+      <p data-reveal style="--d:1">Across Anthropic, AWS, Microsoft and Automation Anywhere, from foundations up to professional and expert level. Every one links to its public credential.</p>
     </div>
 
     <div class="issuers">
-      {certifications.map((g) => (
-        <div class="issuer" data-reveal>
+      {certifications.map((g, gi) => (
+        <div class:list={['issuer', { wide: g.items.every((c) => c.badge) }]} data-reveal style={`--d:${gi}`}>
           <div class="who">
             <span class="badge" aria-hidden="true">{g.short}</span>
             <h3>{g.issuer}</h3>
@@ -27,7 +27,7 @@ const top = new Set(['Professional', 'Expert']);
               {g.items.map((c) => (
                 <li>
                   <a href={c.url} target="_blank" rel="noopener noreferrer" class="badge-card">
-                    <Image src={c.badge!} alt={`${c.name} — ${c.level} badge`} widths={[160, 240, 320]} sizes="(min-width: 640px) 128px, 96px" loading="lazy" class="badge-img" />
+                    <Image src={c.badge!} alt={`${c.name} — ${c.level} badge`} widths={[160, 240, 320]} sizes="(min-width: 640px) 120px, 96px" loading="lazy" class="badge-img" />
                     <span class="badge-text">
                       <span class="level new">{c.level} · New</span>
                       <span class="name">{c.name}</span>
@@ -38,17 +38,17 @@ const top = new Set(['Professional', 'Expert']);
               ))}
             </ul>
           ) : (
-          <ul>
-            {g.items.map((c) => (
-              <li>
-                <a href={c.url} target="_blank" rel="noopener noreferrer" class:list={{ top: top.has(c.level) }}>
-                  <span class="name">{c.name}</span>
-                  <span class="level">{c.level}</span>
-                  <span class="verify">Verify <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></span>
-                </a>
-              </li>
-            ))}
-          </ul>
+            <ul class="list">
+              {g.items.map((c) => (
+                <li>
+                  <a href={c.url} target="_blank" rel="noopener noreferrer" class:list={['row', { top: top.has(c.level) }]}>
+                    <span class="name">{c.name}</span>
+                    <span class="level">{c.level}</span>
+                    <span class="verify">Verify <span aria-hidden="true">↗</span><span class="sr-only">(opens in a new tab)</span></span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       ))}
@@ -57,43 +57,40 @@ const top = new Set(['Professional', 'Expert']);
 </section>
 
 <style>
-  .issuers { border-top: 1px solid var(--line); }
-  .issuer { display: grid; gap: 10px; padding: 26px 0; border-bottom: 1px solid var(--line); }
-  @media (min-width: 900px) { .issuer { grid-template-columns: 340px 1fr; gap: 32px; padding: 32px 0; } }
-  .who { display: flex; align-items: center; gap: 12px; align-self: start; }
-  .badge { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--ink); color: var(--bg); font: 600 13px var(--mono); flex: none; }
-  h3 { font-size: clamp(19px, 2.2vw, 22px); font-weight: 500; letter-spacing: -.02em; }
-  .n { font: 500 12px var(--mono); color: var(--ink-3); }
-  ul { list-style: none; }
-  a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px; padding: 13px 0; border-top: 1px dashed var(--line); }
-  li:first-child a { border-top: 0; }
-  @media (min-width: 640px) { a { grid-template-columns: 1fr 120px 80px; } }
+  .issuers { display: grid; gap: 14px; }
+  @media (min-width: 960px) { .issuers { grid-template-columns: repeat(2, 1fr); gap: 16px; align-items: start; } .wide { grid-column: 1 / -1; } }
+  .issuer { padding: 22px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); }
+  @media (min-width: 640px) { .issuer { padding: 28px; } }
+  .who { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .badge { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font: 600 12.5px var(--mono); flex: none; }
+  h3 { font-size: clamp(20px, 2.2vw, 24px); font-weight: 700; letter-spacing: -.02em; }
+  .n { margin-left: auto; font: 500 12px var(--mono); color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 9px; }
+
+  .row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 16px; padding: 13px 0; border-top: 1px dashed var(--line-2); }
+  .list li:first-child .row { border-top: 0; }
+  @media (min-width: 640px) { .row { grid-template-columns: 1fr 110px 70px; } }
   .name { font-size: 16px; transition: color .2s; }
   .level { font: 500 12px var(--mono); color: var(--ink-3); grid-row: 2; }
   @media (min-width: 640px) { .level { grid-row: auto; } }
-  .top .name { font-weight: 600; }
+  .top .name { font-weight: 700; }
   .top .level { color: var(--accent); }
-  .verify { font: 500 13px var(--mono); color: var(--ink-3); text-align: right; grid-row: 1 / span 2; grid-column: 2; transition: color .2s; }
+  .verify { font: 500 13px var(--mono); color: var(--ink-3); text-align: right; grid-row: 1 / span 2; grid-column: 2; transition: color .2s, transform .2s; }
   @media (min-width: 640px) { .verify { grid-row: auto; grid-column: auto; } }
-  @media (hover: hover) { a:hover .name, a:hover .verify { color: var(--accent); } }
+  @media (hover: hover) { .row:hover .name, .row:hover .verify { color: var(--accent); } }
 
-  /* Badge cards (issuers that award visual badges) */
   .badges { display: grid; gap: 12px; }
   @media (min-width: 640px) { .badges { grid-template-columns: 1fr 1fr; gap: 16px; } }
-  .badge-card {
-    display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 18px; padding: 16px 18px 16px 14px; border: 1px solid var(--line);
-    border-radius: 18px; background: var(--surface); transition: border-color .2s, transform .35s var(--ease-out), box-shadow .35s;
-  }
-  li:first-child .badge-card { border-top: 1px solid var(--line); }
-  @media (min-width: 640px) { .badge-card { grid-template-columns: 128px 1fr; padding: 20px 22px 20px 18px; } }
-  .badge-card :global(.badge-img) { width: 100%; height: auto; filter: drop-shadow(0 10px 14px rgb(0 0 0 / .18)); transition: transform .5s var(--ease-spring); }
+  .badge-card { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 18px; padding: 16px 18px 16px 14px; border: 1px solid var(--line-2); border-radius: 18px; background: var(--bg-2); transition: border-color .25s, transform .4s var(--ease-out), box-shadow .4s; }
+  @media (min-width: 640px) { .badge-card { grid-template-columns: 120px 1fr; padding: 20px 22px 20px 18px; } }
+  .badge-card :global(.badge-img) { width: 100%; height: auto; filter: drop-shadow(0 10px 16px rgb(0 0 0 / .3)); transition: transform .6s var(--ease-spring); }
   .badge-text { display: grid; gap: 4px; }
-  .badge-card .name { font-weight: 600; font-size: 17px; letter-spacing: -.01em; line-height: 1.25; }
+  .badge-card .name { font-weight: 700; font-size: 18px; letter-spacing: -.01em; line-height: 1.25; }
   .badge-card .level { grid-row: auto; }
   .badge-card .verify { grid-row: auto; grid-column: auto; text-align: left; margin-top: 6px; }
   .new { color: var(--accent); }
   @media (hover: hover) {
-    .badge-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 18px 40px -24px rgb(0 0 0 / .4); }
+    .badge-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: var(--shadow); }
     .badge-card:hover :global(.badge-img) { transform: rotate(-8deg) scale(1.06); }
+    .badge-card:hover .verify { color: var(--accent); }
   }
 </style>

@@ -1,7 +1,6 @@
 ---
-import Base from '../layouts/Base.astro';
+import Page from '../layouts/Page.astro';
 import Nav from '../components/Nav.astro';
-import CommandPalette from '../components/CommandPalette.astro';
 import Hero from '../components/Hero.astro';
 import Work from '../components/Work.astro';
 import Skills from '../components/Skills.astro';
@@ -10,9 +9,8 @@ import Recognition from '../components/Recognition.astro';
 import Certifications from '../components/Certifications.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
-import Companion from '../components/Companion.astro';
 ---
-<Base>
+<Page>
   <Nav />
   <main id="main">
     <Hero />
@@ -24,6 +22,4 @@ import Companion from '../components/Companion.astro';
     <Contact />
   </main>
   <Footer />
-  <Companion />
-  <CommandPalette />
-</Base>
+</Page>

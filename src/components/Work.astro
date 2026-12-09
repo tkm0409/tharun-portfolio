@@ -7,113 +7,215 @@ const filters = [
   { id: 'hackathon', label: 'Hackathons', n: count('hackathon') },
 ];
 ---
-<section class="block" id="work">
+<section class="sec" id="work" aria-labelledby="work-h">
   <div class="wrap">
-    <div class="sec-head" data-reveal>
-      <div>
-        <div class="eyebrow">Selected work</div>
-        <h2>Systems that <span class="serif">earn</span> their keep.</h2>
+    <div class="sec-head">
+      <div data-reveal>
+        <div class="kicker"><span class="idx">01</span>Selected work</div>
+        <h2 id="work-h">Systems that <span class="it">earn</span> their keep.</h2>
       </div>
-      <p>Production agents shipped to real users, plus the hackathon builds that won. Each one started with a messy business problem. Tap a row for the story.</p>
+      <p data-reveal style="--d:1">Production agents shipped to real users, plus the hackathon builds that won. Each one started with a messy business problem. Tap a row for the story.</p>
     </div>
 
-    <div class="filters" role="tablist" aria-label="Filter projects">
+    <div class="filters" role="tablist" aria-label="Filter projects" data-reveal>
       {filters.map((f, i) => (
         <button role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-filter={f.id}>
           {f.label} <span>{f.n}</span>
         </button>
       ))}
+      <span class="pill" aria-hidden="true"></span>
     </div>
 
-    <ol class="work">
+    <ol class="cards">
       {projects.map((p, i) => (
-        <li class:list={['row', { open: i === 0 }]} data-kind={p.kind}>
-          <button class="row-btn" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`case-${i}`}>
-            <span class="row-idx">{String(i + 1).padStart(2, '0')}</span>
-            <span class="row-title">{p.title}<span class="row-sub">{p.sub}</span></span>
-            <span class="row-tags">
-              {p.award && <span class="tag hot">🏆 {p.award}</span>}
-              {p.metrics?.map((m) => <span class="tag hot">{m}</span>)}
-              {p.tags.slice(0, p.metrics || p.award ? 2 : 3).map((t) => <span class="tag">{t}</span>)}
+        <li class:list={['card', p.kind, { lead: i === 0 }]} data-kind={p.kind} data-reveal style={`--d:${i % 3}`}>
+          <button class="card-btn" data-case={i} aria-haspopup="dialog" aria-label={`${p.title}: open project details`}>
+            <span class="card-top">
+              <span class="idx">{String(i + 1).padStart(2, '0')}</span>
+              <span class="meta">{p.meta}</span>
             </span>
-            <span class="row-meta">{p.meta}</span>
-            <span class="plus" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="title">{p.title}</span>
+            <span class="sub">{p.sub}</span>
+            {i === 0 && <span class="peek">{p.problem}</span>}
+            <span class="chips">
+              {p.award && <span class="chip coral">🏆 {p.award}</span>}
+              {p.metrics?.map((m) => <span class="chip hot">{m}</span>)}
+              {p.tags.slice(0, p.metrics || p.award ? 2 : 3).map((t) => <span class="chip">{t}</span>)}
+            </span>
+            <span class="open" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
             </span>
           </button>
-          <div class="row-panel" id={`case-${i}`}>
-            <div>
-              <div class="case">
-                <div class="case-tags">
-                  {p.award && <span class="tag hot">🏆 {p.award} · {p.meta}</span>}
-                  {p.metrics?.map((m) => <span class="tag hot">{m}</span>)}
-                  {p.tags.map((t) => <span class="tag">{t}</span>)}
-                </div>
-                <div><h3>Problem</h3><p>{p.problem}</p></div>
-                <div><h3>Approach</h3><p>{p.approach}</p></div>
-                <div><h3>Outcome</h3><p>{p.outcome}</p></div>
-              </div>
-            </div>
-          </div>
         </li>
       ))}
     </ol>
   </div>
 </section>
 
+<dialog class="drawer" id="drawer" aria-labelledby="drawerTitle">
+  {projects.map((p, i) => (
+    <article class="case" data-case-panel={i} hidden>
+      <header class="case-head">
+        <span class="case-idx">{String(i + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')} · {p.meta}</span>
+        <h3 id={i === 0 ? 'drawerTitle' : undefined} class="case-title">{p.title}</h3>
+        <p class="case-sub">{p.sub}</p>
+        <div class="case-chips">
+          {p.award && <span class="chip coral">🏆 {p.award} · {p.meta}</span>}
+          {p.metrics?.map((m) => <span class="chip hot">{m}</span>)}
+          {p.tags.map((t) => <span class="chip">{t}</span>)}
+        </div>
+      </header>
+      <ol class="steps">
+        <li><span class="step-k">Problem</span><p>{p.problem}</p></li>
+        <li><span class="step-k">Approach</span><p>{p.approach}</p></li>
+        <li><span class="step-k">Outcome</span><p>{p.outcome}</p></li>
+      </ol>
+    </article>
+  ))}
+  <div class="drawer-bar">
+    <button class="icon-btn" data-d="prev" aria-label="Previous project">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <button class="icon-btn" data-d="next" aria-label="Next project">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <button class="icon-btn close" data-d="close" aria-label="Close project details">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</dialog>
+
 <style>
-  .filters { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); margin-bottom: 24px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  .filters button { padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--ink-2); white-space: nowrap; transition: background .2s, color .2s; }
-  .filters button span { font: 500 11px var(--mono); color: var(--ink-3); margin-left: 4px; }
-  .filters button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
-  .filters button[aria-selected="true"] span { color: inherit; opacity: .6; }
+  .filters { position: relative; display: inline-flex; gap: 2px; padding: 4px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--surface); margin-bottom: 28px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .filters button { position: relative; z-index: 1; padding: 9px 16px; border-radius: 10px; font-size: 14.5px; font-weight: 500; color: var(--ink-2); white-space: nowrap; transition: color .25s; }
+  .filters button span { font: 500 11px var(--mono); color: var(--ink-3); margin-left: 4px; transition: color .25s; }
+  .filters button[aria-selected="true"], .filters button[aria-selected="true"] span { color: var(--on-accent); }
+  .pill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 10px; background: var(--accent); transition: transform .45s var(--ease-spring), width .45s var(--ease-spring); }
 
-  .work { list-style: none; border-top: 1px solid var(--line); }
-  .row { border-bottom: 1px solid var(--line); }
-  .row[hidden] { display: none; }
-  .row-btn { width: 100%; text-align: left; display: grid; grid-template-columns: 34px 1fr 32px; gap: 12px; align-items: center; padding: 22px 0; }
-  @media (min-width: 1000px) { .row-btn { grid-template-columns: 56px 1.25fr 1fr 92px 32px; gap: 24px; padding: 28px 0; } }
-  .row-idx { font: 500 13px var(--mono); color: var(--ink-3); align-self: start; padding-top: 6px; }
-  @media (min-width: 1000px) { .row-idx { align-self: center; padding-top: 0; } }
-  .row-title { font-size: clamp(20px, 2.5vw, 27px); font-weight: 500; letter-spacing: -.02em; line-height: 1.2; transition: color .2s; }
-  @media (hover: hover) { .row-btn:hover .row-title { color: var(--accent); } }
-  .row-sub { display: block; font-size: 14px; color: var(--ink-3); margin-top: 4px; letter-spacing: 0; line-height: 1.4; }
-  .row-tags { display: none; flex-wrap: wrap; gap: 6px; }
-  @media (min-width: 1000px) { .row-tags { display: flex; } }
-  .row-meta { display: none; font: 500 13px var(--mono); color: var(--ink-3); text-align: right; }
-  @media (min-width: 1000px) { .row-meta { display: block; } }
-  .plus { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; transition: transform .35s var(--ease-out), background .2s, color .2s; }
-  .row.open .plus { transform: rotate(45deg); background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .cards { display: grid; gap: 14px; }
+  @media (min-width: 700px) { .cards { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+  @media (min-width: 1100px) { .cards { grid-template-columns: repeat(3, 1fr); } .lead { grid-column: span 2; grid-row: span 2; } }
+  .card[hidden] { display: none; }
 
-  .row-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease-out); }
-  .row.open .row-panel { grid-template-rows: 1fr; }
-  .row-panel > div { overflow: hidden; }
-  .case { display: grid; gap: 20px; padding: 0 0 30px; }
-  @media (min-width: 640px) { .case { grid-template-columns: repeat(3, 1fr); } }
-  @media (min-width: 1000px) { .case { margin-left: 80px; gap: 28px; } }
-  .case-tags { display: flex; flex-wrap: wrap; gap: 6px; grid-column: 1 / -1; }
-  .case h3 { font: 500 12px var(--mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
-  .case p { color: var(--ink-2); font-size: 15px; text-wrap: pretty; }
+  .card-btn {
+    position: relative; width: 100%; height: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px;
+    padding: 22px 22px 24px; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; isolation: isolate;
+    transition: transform .45s var(--ease-out), border-color .3s, box-shadow .45s;
+  }
+  .card-btn::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(420px circle at var(--mx, 80%) var(--my, 0%), var(--accent-soft), transparent 60%);
+  }
+  .hackathon .card-btn::before { background: radial-gradient(420px circle at var(--mx, 80%) var(--my, 0%), var(--coral-soft), transparent 60%); }
+  @media (hover: hover) {
+    .card-btn:hover { transform: translateY(-4px); border-color: var(--line-2); box-shadow: var(--shadow); }
+    .card-btn:hover::before { opacity: 1; }
+    .card-btn:hover .open { background: var(--accent); color: var(--on-accent); transform: rotate(0); border-color: var(--accent); }
+    .card-btn:hover .title { color: var(--accent); }
+  }
+  .card-top { display: flex; justify-content: space-between; font: 500 12px var(--mono); color: var(--ink-3); margin-bottom: 18px; }
+  .card-top .idx { color: var(--accent); }
+  .hackathon .card-top .idx { color: var(--accent-2); }
+  .title { font-size: clamp(22px, 2.4vw, 27px); font-weight: 700; letter-spacing: -.03em; line-height: 1.12; transition: color .25s; padding-right: 36px; }
+  .sub { color: var(--ink-2); font-size: 15px; line-height: 1.45; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 14px; }
+  .open { position: absolute; top: 56px; right: 20px; width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line-2); display: grid; place-items: center; color: var(--ink-2); transform: rotate(-45deg); transition: transform .4s var(--ease-spring), background .25s, color .25s, border-color .25s; }
+
+  .lead .card-btn { padding: 28px; background: linear-gradient(160deg, var(--surface-2), var(--surface) 60%); }
+  .lead .title { font-size: clamp(28px, 3.6vw, 44px); }
+  .lead .sub { font-size: 17px; }
+  .peek { display: none; color: var(--ink-3); font-size: 15.5px; max-width: 34em; margin-top: 10px; }
+  @media (min-width: 1100px) { .peek { display: block; } .lead .card-btn::after { content: ""; position: absolute; right: -80px; bottom: -80px; width: 280px; height: 280px; border-radius: 50%; border: 1px dashed var(--line-2); box-shadow: 0 0 0 40px var(--bg-2), 0 0 0 41px var(--line); opacity: .7; z-index: -1; } }
+
+  /* Drawer */
+  .drawer {
+    margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(640px, 100%); max-width: none; border: 0; border-left: 1px solid var(--line-2);
+    background: var(--bg); padding: 0; overflow: hidden;
+  }
+  .drawer[open] { display: flex; flex-direction: column; animation: slide .45s var(--ease-out); }
+  @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
+  .case { flex: 1; overflow-y: auto; padding: 28px 24px 24px; }
+  @media (min-width: 640px) { .case { padding: 44px 44px 32px; } }
+  .case:not([hidden]) { animation: fade .4s var(--ease-out); }
+  @keyframes fade { from { opacity: 0; transform: translateY(10px); } }
+  .case-idx { font: 500 12px var(--mono); color: var(--accent); letter-spacing: .06em; }
+  .case-title { font-size: clamp(30px, 5vw, 46px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; margin: 14px 0 10px; }
+  .case-sub { color: var(--ink-2); font-size: 17px; }
+  .case-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 8px; }
+  .steps { position: relative; margin-top: 28px; display: grid; gap: 26px; }
+  .steps::before { content: ""; position: absolute; left: 5px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(var(--accent), var(--line-2)); }
+  .steps li { position: relative; padding-left: 32px; }
+  .steps li::before { content: ""; position: absolute; left: 0; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+  .step-k { display: block; font: 500 12px var(--mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 6px; }
+  .steps p { color: var(--ink); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+  .drawer-bar { display: flex; gap: 6px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+  .drawer-bar .icon-btn { border-color: var(--line-2); }
+  .drawer-bar .close { margin-left: auto; }
 </style>
 
 <script>
   const section = document.getElementById('work')!;
-  const rows = [...section.querySelectorAll<HTMLLIElement>('.row')];
+  const cards = [...section.querySelectorAll<HTMLLIElement>('.card')];
+  const tabs = [...section.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const pill = section.querySelector<HTMLElement>('.pill')!;
+  const dlg = document.getElementById('drawer') as HTMLDialogElement;
+  const panels = [...dlg.querySelectorAll<HTMLElement>('[data-case-panel]')];
+  let cur = 0;
 
-  rows.forEach((row) => {
-    const btn = row.querySelector<HTMLButtonElement>('.row-btn')!;
-    btn.addEventListener('click', () => {
-      const open = row.classList.toggle('open');
-      btn.setAttribute('aria-expanded', String(open));
-      if (open) document.dispatchEvent(new CustomEvent('project-opened'));
+  // Filter pill
+  const movePill = (b: HTMLElement) => { pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft}px)`; };
+  const selected = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true')!;
+  requestAnimationFrame(() => movePill(selected()));
+  addEventListener('resize', () => movePill(selected()));
+  document.fonts?.ready.then(() => movePill(selected()));
+
+  tabs.forEach((b) => b.addEventListener('click', () => {
+    tabs.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    movePill(b);
+    const f = b.dataset.filter;
+    cards.forEach((c) => {
+      c.hidden = f !== 'all' && c.dataset.kind !== f;
+      c.classList.toggle('lead', f === 'all' && c === cards[0]);
+    });
+  }));
+
+  // Cursor-follow glow
+  section.querySelectorAll<HTMLElement>('.card-btn').forEach((btn) => {
+    btn.addEventListener('pointermove', (e) => {
+      const r = btn.getBoundingClientRect();
+      btn.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      btn.style.setProperty('--my', `${e.clientY - r.top}px`);
     });
   });
 
-  section.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((b, _, all) => {
-    b.addEventListener('click', () => {
-      all.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
-      const f = b.dataset.filter;
-      rows.forEach((r) => (r.hidden = f !== 'all' && r.dataset.kind !== f));
+  // Drawer
+  const visibleIdx = () => cards.map((c, i) => (c.hidden ? -1 : i)).filter((i) => i >= 0);
+  function show(i: number) {
+    cur = i;
+    panels.forEach((p, k) => {
+      p.hidden = k !== i;
+      p.querySelector('.case-title')!.id = k === i ? 'drawerTitle' : '';
     });
+    panels[i].scrollTop = 0;
+  }
+  section.querySelectorAll<HTMLButtonElement>('[data-case]').forEach((b) =>
+    b.addEventListener('click', () => { show(Number(b.dataset.case)); dlg.showModal(); }),
+  );
+  function step(dir: number) {
+    const v = visibleIdx();
+    const pos = v.indexOf(cur);
+    show(v[(pos + dir + v.length) % v.length]);
+  }
+  dlg.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t === dlg) return dlg.close();
+    const act = t.closest<HTMLElement>('[data-d]')?.dataset.d;
+    if (act === 'close') dlg.close();
+    if (act === 'prev') step(-1);
+    if (act === 'next') step(1);
+  });
+  dlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
   });
 </script>

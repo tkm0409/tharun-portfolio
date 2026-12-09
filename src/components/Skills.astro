@@ -1,26 +1,29 @@
 ---
 import { capabilities } from '../data/site';
 ---
-<section class="block" id="skills">
+<section class="sec" id="skills" aria-labelledby="skills-h">
   <div class="wrap">
-    <div class="sec-head" data-reveal>
-      <div>
-        <div class="eyebrow">Capabilities</div>
-        <h2>The <span class="serif">toolkit,</span> in order of use.</h2>
+    <div class="sec-head">
+      <div data-reveal>
+        <div class="kicker"><span class="idx">02</span>Capabilities</div>
+        <h2 id="skills-h">The <span class="it">toolkit,</span> in order of use.</h2>
       </div>
-      <p>The first two groups are where I spend most days. The rest is what it takes to get an agent wired into a real enterprise and keep it there.</p>
+      <p data-reveal style="--d:1">The first two groups are where I spend most days. The rest is what it takes to get an agent wired into a real enterprise and keep it there.</p>
     </div>
 
     <div class="groups">
       {capabilities.map((g, i) => (
-        <div class:list={['group', { core: i < 2 }]} data-reveal>
-          <div class="label">
-            <span class="num">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{g.title}</h3>
-            <span class="note">{g.note}</span>
+        <div class:list={['group', { core: i < 2 }]} data-reveal style={`--d:${i}`}>
+          <div class="g-head">
+            <span class="g-num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="g-note">{g.note}</span>
+          </div>
+          <h3>{g.title}</h3>
+          <div class="meter" aria-hidden="true">
+            {g.items.map(() => <i></i>)}
           </div>
           <ul class="items">
-            {g.items.map((it) => <li>{it}</li>)}
+            {g.items.map((it, k) => <li style={`--k:${k}`}>{it}</li>)}
           </ul>
         </div>
       ))}
@@ -29,16 +32,24 @@ import { capabilities } from '../data/site';
 </section>
 
 <style>
-  .groups { border-top: 1px solid var(--line); }
-  .group { display: grid; gap: 14px; padding: 26px 0; border-bottom: 1px solid var(--line); }
-  @media (min-width: 900px) { .group { grid-template-columns: 340px 1fr; gap: 32px; padding: 32px 0; } }
-  .label { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-  .num { font: 500 13px var(--mono); color: var(--ink-3); }
-  h3 { font-size: clamp(20px, 2.4vw, 24px); font-weight: 500; letter-spacing: -.02em; }
-  .note { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; }
-  .core .note { color: var(--accent); border-color: transparent; background: var(--accent-soft); }
-  .items { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
-  .items li { font-size: 15px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); color: var(--ink-2); transition: color .2s, border-color .2s, transform .2s var(--ease-out); }
+  .groups { display: grid; gap: 14px; }
+  @media (min-width: 900px) { .groups { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+  .group { position: relative; padding: 24px; border-radius: 22px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+  @media (min-width: 640px) { .group { padding: 30px; } }
+  .core { background: linear-gradient(170deg, var(--surface-2), var(--surface) 55%); border-color: var(--line-2); }
+  .core::after { content: ""; position: absolute; top: -60px; right: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, var(--accent-soft), transparent 70%); pointer-events: none; }
+  .g-head { display: flex; justify-content: space-between; align-items: center; }
+  .g-num { font: 500 13px var(--mono); color: var(--ink-3); }
+  .g-note { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); border: 1px solid var(--line-2); padding: 3px 9px; border-radius: 999px; }
+  .core .g-note { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+  h3 { font-size: clamp(24px, 2.8vw, 32px); font-weight: 700; letter-spacing: -.03em; line-height: 1.1; margin: 18px 0 14px; }
+  .meter { display: flex; gap: 3px; margin-bottom: 20px; }
+  .meter i { flex: 1; height: 4px; border-radius: 2px; background: var(--line-2); transform: scaleY(.5); transition: background .4s, transform .4s; }
+  :global(.group.in) .meter i { background: var(--ink-3); transform: none; }
+  :global(.group.core.in) .meter i { background: var(--accent); }
+  .meter i:nth-child(n) { transition-delay: calc(var(--k, 0) * 1ms); }
+  .items { display: flex; flex-wrap: wrap; gap: 8px; }
+  .items li { font-size: 15px; padding: 7px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); color: var(--ink-2); transition: color .2s, border-color .2s, transform .25s var(--ease-out); }
   .core .items li { color: var(--ink); }
   @media (hover: hover) { .items li:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-2px); } }
 </style>
