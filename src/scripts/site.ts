@@ -35,114 +35,164 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-export async function copyEmail(btn?: HTMLElement | null) {
+export async function copyEmail() {
   const ok = await copyText(profile.email);
   toast(ok ? 'Email copied to clipboard' : profile.email);
-  if (ok && btn) {
-    btn.classList.add('copied');
-    setTimeout(() => btn.classList.remove('copied'), 1800);
-  }
 }
 
-export function toggleTheme(origin?: HTMLElement | null) {
-  const root = document.documentElement;
-  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  const apply = () => {
-    root.dataset.theme = next;
-    try { localStorage.setItem('theme', next); } catch { /* storage unavailable */ }
+const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
+
+function initReveal() {
+  const io = new IntersectionObserver(
+    (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.06 },
+  );
+  $$('[data-reveal]').forEach((el) => io.observe(el));
+
+  // Each Maker (and each small drawing) draws itself once, when it first comes into view.
+  const draw = new IntersectionObserver(
+    (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('drawn'); draw.unobserve(e.target); } }),
+    { threshold: 0.25 },
+  );
+  $$<SVGElement>('svg.maker').forEach((m) => (reduceMotion() ? m.classList.add('drawn') : draw.observe(m)));
+}
+
+function initMakerLife() {
+  if (reduceMotion()) return;
+  const makers = $$<SVGElement>('svg.maker[data-pose]');
+  // A slow head tilt toward a nearby cursor; nothing else moves.
+  if (matchMedia('(hover: hover)').matches) {
+    let frame = 0, px = 0, py = 0;
+    const update = () => {
+      frame = 0;
+      for (const m of makers) {
+        const r = m.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > innerHeight) continue;
+        const head = m.querySelector<SVGGElement>('.head');
+        if (!head) continue;
+        const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * 0.3), d = Math.hypot(dx, dy);
+        head.style.transform = d < 420 ? `rotate(${Math.max(-8, Math.min(8, dx / 32))}deg) translateY(${Math.max(-2, Math.min(2, dy / 120))}px)` : '';
+      }
+    };
+    addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+  }
+  // An occasional blink, only for Makers on screen.
+  const blink = () => {
+    makers.forEach((m) => {
+      const r = m.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      const eyes = m.querySelector<SVGGElement>('.eyes');
+      if (!eyes) return;
+      eyes.classList.remove('blink'); void eyes.getBBox(); eyes.classList.add('blink');
+    });
+    setTimeout(blink, 3500 + Math.random() * 4000);
   };
-  const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-  if (!doc.startViewTransition || reduceMotion()) return apply();
-  const r = origin?.getBoundingClientRect();
-  const x = r ? r.left + r.width / 2 : innerWidth / 2;
-  const y = r ? r.top + r.height / 2 : 0;
-  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  doc.startViewTransition(apply).ready.then(() => {
-    root.animate(
-      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-      { duration: 600, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' },
-    );
+  setTimeout(blink, 3000);
+}
+
+function initNav() {
+  const top = document.querySelector<HTMLElement>('.top');
+  const onScroll = () => top?.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  const links = new Map($$<HTMLAnchorElement>('[data-nav]').map((a) => [a.dataset.nav!, a]));
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    links.forEach((a) => a.removeAttribute('aria-current'));
+    links.get(e.target.id)?.setAttribute('aria-current', 'true');
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  $$('main section[id]').forEach((s) => io.observe(s));
+
+  const sheet = document.getElementById('menuSheet') as HTMLDialogElement | null;
+  document.getElementById('menuBtn')?.addEventListener('click', () => sheet?.showModal());
+  sheet?.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', () => sheet.close()));
+}
+
+function initTimeline() {
+  const line = document.getElementById('timeline');
+  const fill = line?.querySelector<HTMLElement>('.fill');
+  if (!line || !fill) return;
+  if (reduceMotion()) { fill.style.setProperty('--p', '1'); return; }
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    const r = line.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
+    fill.style.setProperty('--p', p.toFixed(3));
+  };
+  addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+  update();
+}
+
+function initWork() {
+  $$<HTMLButtonElement>('#work .row-btn').forEach((b) =>
+    b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))));
+  const rows = $$<HTMLLIElement>('#work .row');
+  $$<HTMLButtonElement>('#work [data-filter]').forEach((b, _, all) => b.addEventListener('click', () => {
+    all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const f = b.dataset.filter;
+    rows.forEach((r) => (r.hidden = f !== 'all' && r.dataset.kind !== f));
+  }));
+}
+
+function initGallery() {
+  const cards = $$<HTMLLIElement>('#recognition .card');
+  $$<HTMLButtonElement>('#recognition [data-gfilter]').forEach((b, _, all) => b.addEventListener('click', () => {
+    all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const f = b.dataset.gfilter;
+    cards.forEach((c) => { c.hidden = f !== 'all' && c.dataset.kind !== f; if (!c.hidden) c.classList.add('in'); });
+  }));
+
+  const lb = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const img = document.getElementById('lbImg') as HTMLImageElement | null;
+  const cap = document.getElementById('lbCap');
+  const count = document.getElementById('lbCount');
+  if (!lb || !img || !cap || !count) return;
+  let list: HTMLButtonElement[] = [], i = 0;
+  const show = (n: number) => {
+    i = (n + list.length) % list.length;
+    const b = list[i];
+    img.src = b.dataset.full!; img.alt = b.dataset.caption!;
+    cap.textContent = b.dataset.caption!;
+    count.textContent = `${i + 1} / ${list.length}`;
+    // warm the next image so stepping through feels instant
+    const nb = list[(i + 1) % list.length]; if (nb) new Image().src = nb.dataset.full!;
+  };
+  $$<HTMLButtonElement>('#recognition [data-open]').forEach((b) => b.addEventListener('click', () => {
+    list = $$<HTMLButtonElement>('#recognition .card:not([hidden]) [data-open]');
+    lb.showModal(); show(list.indexOf(b));
+  }));
+  lb.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const act = t.closest<HTMLElement>('[data-lb]')?.dataset.lb;
+    if (act === 'close') lb.close(); else if (act === 'prev') show(i - 1); else if (act === 'next') show(i + 1);
+    else if (t === lb || t.tagName === 'FIGURE') lb.close();
   });
+  lb.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') show(i - 1);
+    if (e.key === 'ArrowRight') show(i + 1);
+  });
+  let x0 = 0;
+  img.addEventListener('pointerdown', (e) => (x0 = e.clientX));
+  img.addEventListener('pointerup', (e) => { const dx = e.clientX - x0; if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1); });
 }
 
-/** Smooth-scroll to an in-page anchor without relying on the URL (works inside iframes/previews). */
-export function scrollToId(id: string) {
-  const el = id === 'top' ? document.body : document.getElementById(id);
-  if (!el) return;
-  const y = id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY - 76;
-  scrollTo({ top: y, behavior: reduceMotion() ? 'auto' : 'smooth' });
-  if (id !== 'top') {
-    el.setAttribute('tabindex', '-1');
-    el.focus({ preventScroll: true });
+function initContact() {
+  const art = document.querySelector<HTMLElement>('#contact .art');
+  if (!art) return;
+  // On touch screens the envelope opens by itself once it is in view.
+  if (!matchMedia('(hover: hover)').matches) {
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { setTimeout(() => art.classList.add('open'), 1800); o.disconnect(); } }, { threshold: 0.6 }).observe(art);
   }
-}
-
-function countUp(el: HTMLElement) {
-  const raw = el.dataset.count ?? '';
-  const m = raw.match(/^(\d+)(.*)$/);
-  if (!m || reduceMotion()) return;
-  const target = Number(m[1]);
-  const tail = m[2];
-  const t0 = performance.now();
-  const dur = 1400;
-  const step = (t: number) => {
-    const p = Math.min(1, (t - t0) / dur);
-    const e = 1 - Math.pow(1 - p, 4);
-    el.textContent = Math.round(target * e) + tail;
-    if (p < 1) requestAnimationFrame(step);
-  };
-  el.textContent = '0' + tail;
-  requestAnimationFrame(step);
 }
 
 export function initSite() {
-  // Reveal on scroll + count-ups
-  const io = new IntersectionObserver(
-    (entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('in');
-      e.target.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
-      io.unobserve(e.target);
-    }),
-    { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
-  );
-  document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
-
-  // In-page links: handle explicitly so they work in any embed
-  document.addEventListener('click', (e) => {
-    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
-    if (!a) return;
-    const id = a.getAttribute('href')!.slice(1);
-    if (!id) return;
-    e.preventDefault();
-    document.dispatchEvent(new CustomEvent('nav-jump'));
-    scrollToId(id);
-  });
-
-  // Shared buttons
-  document.querySelectorAll<HTMLElement>('[data-copy-email]').forEach((b) => b.addEventListener('click', () => copyEmail(b)));
-  document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => toggleTheme(b)));
-
-  // Scroll progress
-  const bar = document.getElementById('progress');
-  let ticking = false;
-  const onScroll = () => {
-    ticking = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    if (bar) bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-    document.documentElement.classList.toggle('scrolled', scrollY > 24);
-  };
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-  onScroll();
-
-  // Active nav link
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
-  const spy = new IntersectionObserver(
-    (entries) => entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      links.forEach((l) => l.classList.toggle('active', l.dataset.nav === e.target.id));
-    }),
-    { rootMargin: '-45% 0px -50% 0px' },
-  );
-  document.querySelectorAll('main > section[id]').forEach((s) => spy.observe(s));
+  initReveal();
+  initMakerLife();
+  initNav();
+  initTimeline();
+  initWork();
+  initGallery();
+  initContact();
+  $$('[data-copy-email]').forEach((b) => b.addEventListener('click', () => copyEmail()));
 }

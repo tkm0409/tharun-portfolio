@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { profile, stats, projects, capabilities, experience, education, awards, certifications } from '../data/site';
+import { profile, stats, projects, capabilities, experience, education, awards, certifications, interests } from '../data/site';
 
 // llms.txt: a plain-text summary for AI answer engines, built only from src/data/site.ts.
 export const GET: APIRoute = () => {
@@ -28,6 +28,7 @@ export const GET: APIRoute = () => {
   L.push('## Education', '', `- ${education.degree}, ${education.school} (${education.period}), ${education.score}`, '');
   L.push('## Skills', '', ...capabilities.map((g) => `- ${g.title}: ${g.items.join(', ')}`), '');
   L.push('## Recognition', '', ...awards.map((a) => `- ${a.title} (${a.when}): ${a.text}`), '');
+  L.push('## Interests', '', ...interests.map((x) => `- ${x}`), '');
   L.push('## Certifications', '');
   certifications.forEach((g) => g.items.forEach((c) => L.push(`- ${g.issuer}: ${c.name} (${c.level}) ${c.url}`)));
   L.push('');

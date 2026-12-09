@@ -96,8 +96,7 @@ const jsonLd = {
     <link rel="alternate" type="text/plain" title="LLM-readable summary" href="/llms.txt" />
     <link rel="me" href={profile.linkedin} />
     <link rel="me" href={profile.github} />
-    <meta name="theme-color" content="#F2EFE6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B1315" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F5F2EB" />
 
     <meta property="og:type" content="profile" />
     <meta property="profile:first_name" content="Tharun Kumar" />
@@ -123,23 +122,14 @@ const jsonLd = {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Fraunces:ital,opsz,wght@1,9..144,300..600&family=JetBrains+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Hanken+Grotesk:wght@400;500;600&display=swap"
     />
 
-    <script is:inline>
-      (function () {
-        var d = document.documentElement, t = null;
-        try { t = localStorage.getItem('theme'); } catch (e) {}
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        d.dataset.theme = t;
-        d.classList.add('js');
-      })();
-    </script>
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <div class="progress" aria-hidden="true"><span id="progress"></span></div>
     <slot />
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script>

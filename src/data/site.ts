@@ -291,6 +291,12 @@ export const moments: { caption: string; image: ImageMetadata }[] = [
 ];
 
 /* ------------------------------------------------------------------ */
+/* Interests (Tharun's own words)                                     */
+/* ------------------------------------------------------------------ */
+
+export const interests = ['Trying out new things', 'Travelling', 'Trying new foods', 'Cooking'];
+
+/* ------------------------------------------------------------------ */
 /* Certifications                                                     */
 /* ------------------------------------------------------------------ */
 

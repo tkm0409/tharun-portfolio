@@ -2,21 +2,13 @@
 import { profile } from '../data/site';
 const year = new Date().getFullYear();
 ---
-<footer class="footer">
+<footer class="foot-bar">
   <div class="wrap">
-    <p class="big" aria-hidden="true">{profile.shortName}<span>.</span></p>
-    <div class="base">
-      <span>© {year} {profile.name}</span>
-      <a href="#top">Back to top ↑</a>
-    </div>
+    <span>© {year} {profile.name}</span>
+    <ul>
+      <li><a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      <li><a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      <li><a href="#top">Back to top ↑</a></li>
+    </ul>
   </div>
 </footer>
-
-<style>
-  .footer { border-top: 1px solid var(--line); padding: 40px 0 28px; overflow: hidden; }
-  .big { font-size: clamp(80px, 22vw, 300px); font-weight: 800; letter-spacing: -.06em; line-height: .8; color: var(--surface-2); user-select: none; }
-  .big span { color: var(--accent); }
-  .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); font: 500 13px var(--mono); color: var(--ink-3); }
-  .base a { transition: color .2s; }
-  .base a:hover { color: var(--accent); }
-</style>
