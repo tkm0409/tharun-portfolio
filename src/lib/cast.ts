@@ -2,7 +2,7 @@
  * The cast: seven plush characters, one per part of the site.
  * Drawn as SVG with a shared fur filter (#plush) and shading gradients
  * defined once in PlushDefs.astro. Moods are switched with CSS via the
- * wrapper's `data-mood` attribute (see .mascot rules in global.css).
+ * wrapper's `data-mood` attribute (see .mascot rules in legacy.css).
  */
 
 export type CastName = 'tok' | 'pix' | 'bolt' | 'dot' | 'bean' | 'nova' | 'ping';

@@ -16,16 +16,17 @@ npm run check     # type-check .astro and .ts files
 | Path | What |
 | --- | --- |
 | `src/data/site.ts` | All content: profile, stats, projects, skills, experience, awards, certifications |
-| `src/lib/cast.ts` | The seven plush mascots (SVG), their roles and the tips they say |
-| `src/components/` | One component per section, plus `Nav`, `CommandPalette` (Ctrl/⌘ K) and `Companion` |
-| `src/styles/global.css` | Design tokens (colours for both themes, type) and shared UI |
+| `src/pages/index.astro` | The one-page site, assembled from the section components |
+| `src/components/` | One component per section (`Hero`, `Work`, `Skills`, `Experience`, `Recognition`, `Certifications`, `Contact`) plus `Nav` and `Footer` |
+| `src/layouts/Page.astro` | Head tags, structured data (JSON-LD) and global scripts for the main page |
+| `src/styles/site.css` | Design tokens (colours for both themes, type) and shared UI |
+| `src/scripts/site.ts` | Copy email, theme toggle, smooth in-page scrolling, scroll reveals |
+| `src/pages/llms.txt.ts`, `src/pages/sitemap.xml.ts` | `/llms.txt` for AI answer engines and `/sitemap.xml`, both generated from `site.ts` |
 | `src/assets/` | Award and event photos, optimised to WebP at build time |
 
 To update content, edit `src/data/site.ts`. To add a photo, drop it in `src/assets/awards` or `src/assets/moments` and import it there.
 
-## The cast
-
-Each section has a host who appears in the corner as you scroll: Tok (intro), Bolt (work), Pix (skills), Bean (experience), Nova (recognition), Dot (certifications) and Ping (contact). Their fuzzy look comes from one shared SVG filter in `src/components/PlushDefs.astro`; moods (`think`, `search`, `wow`, `happy`) are switched with a `data-mood` attribute.
+The 404 page and the share card (`/og`) still use the mascot cast in `src/lib/cast.ts` with `src/styles/legacy.css`.
 
 ## Deploy
 

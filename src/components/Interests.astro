@@ -1,0 +1,42 @@
+---
+import { interests } from '../data/site';
+const S = 'fill="none" stroke="#222321" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"';
+const items = [
+  { label: interests[0], svg: `<g ${S}><path class="ln" pathLength="1" d="M32 10 L35 26 L50 30 L35 34 L32 50 L29 34 L14 30 L29 26Z" fill="#DDD7CA"/><path class="ln" pathLength="1" d="M50 10 L51 15 L56 16 L51 17 L50 22 L49 17 L44 16 L49 15Z" fill="#C87952"/></g>` },
+  { label: interests[1], svg: `<g ${S}><path class="ln" pathLength="1" d="M18 22 L46 22 L46 52 L18 52Z" fill="#C87952"/><path class="ln" pathLength="1" d="M25 22 L25 14 L39 14 L39 22"/><path class="ln" pathLength="1" d="M26 22 L26 52 M38 22 L38 52" stroke="#F5F2EB"/><path class="ln" pathLength="1" d="M22 55 L22 57 M42 55 L42 57"/></g>` },
+  { label: interests[2], svg: `<g ${S}><path class="ln" pathLength="1" d="M12 32 L52 32 C52 44 43 52 32 52 C21 52 12 44 12 32Z" fill="#DDD7CA"/><path class="ln" pathLength="1" d="M24 26 C21 22 27 19 24 14 M32 26 C29 22 35 19 32 13 M40 26 C37 22 43 19 40 14"/><path class="ln" pathLength="1" d="M46 10 L36 30" stroke-width="2.2"/></g>` },
+  { label: interests[3], svg: `<g ${S}><path class="ln" pathLength="1" d="M10 34 L44 34 C44 44 38 50 27 50 C16 50 10 44 10 34Z" fill="#A7A99D"/><path class="ln" pathLength="1" d="M44 37 L58 33" stroke-width="3"/><circle class="ln" pathLength="1" cx="22" cy="25" r="3" fill="#C87952"/><circle class="ln" pathLength="1" cx="31" cy="19" r="2.5" fill="#DDD7CA"/><path class="ln" pathLength="1" d="M18 16 C20 12 24 12 26 15"/></g>` },
+];
+---
+<section class="section" id="interests" aria-labelledby="int-title">
+  <div class="wrap grid">
+    <h2 id="int-title" data-reveal>Interests</h2>
+    <ul>
+      {items.map((it) => (
+        <li data-reveal>
+          <svg class="maker icon" viewBox="0 0 64 64" aria-hidden="true" set:html={it.svg} />
+          <span>{it.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: start; }
+  h2 { grid-column: 1 / 5; }
+  ul { grid-column: 5 / 13; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--ink); }
+  li { display: grid; gap: 18px; padding: 24px 18px 0 0; }
+  li + li { padding-left: 18px; border-left: 1px solid var(--line); }
+  .icon { width: 64px; height: 64px; }
+  span { font: 300 24px/1.2 var(--serif); letter-spacing: -.01em; }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; row-gap: 28px; }
+    h2, ul { grid-column: 1; }
+    ul { grid-template-columns: 1fr 1fr; }
+    li + li { padding-left: 0; border-left: 0; }
+    li + li:nth-child(even) { padding-left: 18px; border-left: 1px solid var(--line); }
+    li:nth-child(n + 3) { border-top: 1px solid var(--line); margin-top: 24px; }
+    span { font-size: 21px; }
+  }
+</style>

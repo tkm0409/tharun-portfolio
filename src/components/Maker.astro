@@ -1,0 +1,6 @@
+---
+import { maker } from '../lib/maker.js';
+interface Props { pose: string; label?: string; class?: string }
+const { pose, label = '', class: cls = '' } = Astro.props;
+---
+<div class:list={['maker-wrap', cls]} set:html={maker(pose, label)} />

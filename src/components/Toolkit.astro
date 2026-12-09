@@ -1,0 +1,44 @@
+---
+import Maker from './Maker.astro';
+import { capabilities } from '../data/site';
+---
+<section class="section" id="toolkit" aria-labelledby="toolkit-title">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <h2 id="toolkit-title">The <em>toolkit,</em> in order of use.</h2>
+      <p class="intro">The first two groups are where I spend most days. The rest is what it takes to get an agent wired into a real enterprise and keep it there.</p>
+    </div>
+    <div class="bench">
+      <div class="art" data-reveal><Maker pose="sort" label="The Maker stacking labelled blocks" /></div>
+      <div class="shelves">
+        {capabilities.map((g) => (
+          <div class="shelf" data-reveal>
+            <h3>{g.title} <span>{g.note}</span></h3>
+            <ul>{g.items.map((it, i) => <li style={`--r:${((i * 37) % 7 - 3) * 0.25}deg`}>{it}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bench { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; margin-top: clamp(48px, 6vw, 80px); }
+  .art { grid-column: 1 / 4; position: sticky; top: 110px; align-self: start; }
+  .art :global(.maker) { width: min(100%, 250px); }
+  .shelves { grid-column: 4 / 13; display: grid; gap: 44px; }
+  h3 { font-size: 24px; margin-bottom: 18px; display: flex; align-items: baseline; gap: 12px; }
+  h3 span { font: 500 13px var(--sans); color: var(--ink-3); letter-spacing: 0; }
+  ul { display: flex; flex-wrap: wrap; gap: 10px 8px; padding-bottom: 16px; border-bottom: 2px solid var(--ink); position: relative; }
+  ul::after { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 6px; background: repeating-linear-gradient(90deg, var(--sand) 0 1px, transparent 1px 22px); opacity: .9; }
+  li { font-size: 15px; padding: 7px 12px 6px; background: var(--paper); border: 1px solid var(--ink); border-radius: 3px; transform: rotate(var(--r)); box-shadow: 0 2px 0 var(--sand); transition: transform var(--quick) var(--slow), background var(--quick); }
+  .shelf:first-child li, .shelf:nth-child(2) li { background: var(--sand); }
+  li:hover { transform: translateY(-3px) rotate(0deg); }
+  @media (max-width: 860px) {
+    .bench { grid-template-columns: 1fr; row-gap: 32px; }
+    .art { position: static; grid-column: 1; }
+    .art :global(.maker) { width: min(54%, 210px); margin: 0 auto; }
+    .shelves { grid-column: 1; }
+    li { font-size: 14px; padding: 6px 10px 5px; }
+  }
+</style>
