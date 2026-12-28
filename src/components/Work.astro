@@ -19,7 +19,7 @@ const filters = [
       <div class="filters" role="group" aria-label="Filter projects">
         {filters.map((f, i) => <button data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label} <span>{f.n}</span></button>)}
       </div>
-      <div class="art"><Maker pose="screen" label="The Maker studying a small screen" /></div>
+      <div class="art"><Maker pose="screen" label="The Maker working on a laptop, sitting on the floor" /></div>
     </div>
 
     <ol class="rows">
@@ -55,13 +55,13 @@ const filters = [
 
 <style>
   .bar { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-top: clamp(16px, 2vw, 24px); }
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .filters button { font-size: 15px; padding: 8px 16px; border: 1px solid var(--sand); border-radius: 999px; color: var(--ink-2); transition: border-color var(--quick), background var(--quick), color var(--quick); }
   .filters button span { color: var(--ink-3); margin-left: 4px; font-variant-numeric: tabular-nums; }
   .filters button:hover { border-color: var(--ink); color: var(--ink); }
   .filters button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
   .filters button[aria-pressed='true'] span { color: var(--sand); }
-  .art { width: 180px; flex: none; margin-bottom: -6px; }
+  .art { width: 270px; flex: none; margin-bottom: -6px; }
   .rows { border-top: 1px solid var(--ink); }
   .row { border-bottom: 1px solid var(--line); }
   .row[hidden] { display: none; }
@@ -87,7 +87,7 @@ const filters = [
   .tags li { font-size: 14px; padding: 4px 10px; border: 1px solid var(--sand); border-radius: 3px; color: var(--ink-2); }
   @media (max-width: 860px) {
     .bar { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
-    .art { width: 110px; align-self: flex-end; }
+    .art { width: 180px; align-self: flex-end; }
     .filters button { font-size: 14px; padding: 7px 13px; }
     .row-btn { grid-template-columns: 36px 1fr 20px; gap: 12px 14px; padding: 22px 0; align-items: start; }
     .num { font-size: 18px; padding-top: 4px; }

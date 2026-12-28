@@ -29,7 +29,7 @@ const links = [
     </div>
     <div class="art" data-reveal>
       <div class="note" aria-hidden="true">{profile.email}</div>
-      <Maker pose="mail" label="The Maker holding out an envelope" />
+      <Maker pose="mail" label="The Maker waving, with an envelope on his palm" />
     </div>
   </div>
 </section>
@@ -55,7 +55,6 @@ const links = [
   .art :global(.maker) { width: min(100%, 300px); margin-left: auto; }
   .note { position: absolute; right: 0; top: -8px; font: italic 15px var(--serif); background: var(--paper); border: 1px solid var(--sand); padding: 6px 10px; border-radius: 3px; opacity: 0; transform: translateY(8px); transition: opacity .6s var(--slow), transform .6s var(--slow); pointer-events: none; white-space: nowrap; }
   .art:hover .note, .art.open .note { opacity: 1; transform: none; }
-  .art:hover :global(.flap), .art.open :global(.flap) { transform: scaleY(-1); }
   @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr; row-gap: 40px; }
     .copy, .art { grid-column: 1; }

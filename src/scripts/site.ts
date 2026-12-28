@@ -60,30 +60,60 @@ function initReveal() {
 function initMakerLife() {
   if (reduceMotion()) return;
   const makers = $$<SVGElement>('svg.maker[data-pose]');
-  // A slow head tilt toward a nearby cursor; nothing else moves.
+  // Eyes follow a nearby cursor and the head tilts slowly after them.
   if (matchMedia('(hover: hover)').matches) {
     let frame = 0, px = 0, py = 0;
+    const clamp = (n: number, m = 1) => Math.max(-m, Math.min(m, n));
     const update = () => {
       frame = 0;
       for (const m of makers) {
-        const r = m.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > innerHeight) continue;
         const head = m.querySelector<SVGGElement>('.head');
-        if (!head) continue;
-        const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height * 0.3), d = Math.hypot(dx, dy);
-        head.style.transform = d < 420 ? `rotate(${Math.max(-8, Math.min(8, dx / 32))}deg) translateY(${Math.max(-2, Math.min(2, dy / 120))}px)` : '';
+        const r = m.getBoundingClientRect();
+        if (!head || r.bottom < 0 || r.top > innerHeight) continue;
+        const h = head.getBoundingClientRect();
+        const dx = px - (h.left + h.width / 2), dy = py - (h.top + h.height / 2), near = Math.hypot(dx, dy) < 640;
+        const side = 'flip' in m.dataset ? -1 : 1; // mirrored poses need mirrored input
+        m.style.setProperty('--gx', near ? (side * clamp(dx / 160)).toFixed(2) : '0');
+        m.style.setProperty('--gy', near ? clamp(dy / 160).toFixed(2) : '0');
+        m.style.setProperty('--tilt', near ? `${(side * clamp(dx / 60, 6)).toFixed(1)}deg` : '0deg');
       }
     };
     addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
   }
+
+  // Each pose has one small action: on hover, on tap, and once by itself after it is drawn.
+  const play = (el: Element, ms = 2600) => { el.classList.add('act'); setTimeout(() => el.classList.remove('act'), ms); };
+  $$('.maker-wrap').forEach((w) => {
+    w.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') w.classList.add('act'); });
+    w.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') w.classList.remove('act'); });
+    w.addEventListener('click', () => { if (!w.matches('.act')) play(w); });
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); setTimeout(() => { if (!w.matches(':hover')) play(w); }, 3000); } }, { threshold: 0.6 }).observe(w);
+  });
+
+  // Toolkit: pointing at a group of skills lifts its block on the bench.
+  const blocks = $$<SVGGElement>('#toolkit .block').sort((a, b) => Number(a.dataset.block) - Number(b.dataset.block));
+  $$('#toolkit .shelf').forEach((s, i) => {
+    const block = blocks[i % blocks.length];
+    s.addEventListener('pointerenter', () => block?.classList.add('lift'));
+    s.addEventListener('pointerleave', () => block?.classList.remove('lift'));
+  });
+
+  // Journey: he walks as you scroll.
+  const walker = makers.find((m) => m.dataset.pose === 'walk');
+  if (walker) {
+    let frame = 0;
+    const step = () => { frame = 0; walker.style.setProperty('--step', ((1 - Math.cos(scrollY / 70)) / 2).toFixed(3)); };
+    addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(step); }, { passive: true });
+  }
+
   // An occasional blink, only for Makers on screen.
   const blink = () => {
     makers.forEach((m) => {
       const r = m.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) return;
-      const eyes = m.querySelector<SVGGElement>('.eyes');
-      if (!eyes) return;
-      eyes.classList.remove('blink'); void eyes.getBBox(); eyes.classList.add('blink');
+      m.querySelectorAll<SVGGElement>('.eyes').forEach((eyes) => {
+        eyes.classList.remove('blink'); void eyes.getBBox(); eyes.classList.add('blink');
+      });
     });
     setTimeout(blink, 3500 + Math.random() * 4000);
   };

@@ -26,7 +26,7 @@ const filters = [
       <div class="filters" role="group" aria-label="Filter photos">
         {filters.map((f, i) => <button data-gfilter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label} <span>{f.n}</span></button>)}
       </div>
-      <div class="art"><Maker pose="frame" label="The Maker holding up a framed photo" /></div>
+      <div class="art"><Maker pose="frame" label="The Maker hanging a framed picture" /></div>
     </div>
 
     <ul class="gallery">
@@ -69,7 +69,7 @@ const filters = [
   .filters button:hover { border-color: var(--ink); color: var(--ink); }
   .filters button[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
   .filters button[aria-pressed='true'] span { color: var(--sand); }
-  .art { width: 190px; flex: none; margin-bottom: -6px; }
+  .art { width: 220px; flex: none; margin-bottom: -6px; }
   .gallery { columns: 3 300px; column-gap: 24px; }
   .card { break-inside: avoid; margin-bottom: 32px; }
   .card[hidden] { display: none; }
@@ -95,7 +95,7 @@ const filters = [
   figcaption { font: 300 20px var(--serif); text-align: center; }
   @media (max-width: 860px) {
     .bar { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
-    .art { width: 110px; align-self: flex-end; }
+    .art { width: 140px; align-self: flex-end; }
     .filters button { font-size: 14px; padding: 7px 13px; }
     .gallery { columns: 2 150px; column-gap: 14px; }
     .card { margin-bottom: 22px; }
