@@ -2,10 +2,11 @@
 import '../styles/site.css';
 import { profile } from '../data/site';
 
-interface Props { title?: string; description?: string }
+interface Props { title?: string; description?: string; noindex?: boolean }
 const {
   title = `${profile.name} · ${profile.role}`,
   description = profile.description,
+  noindex = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL('/og-image.jpg', Astro.site);
@@ -90,13 +91,13 @@ const jsonLd = {
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
     <link rel="canonical" href={canonical} />
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="robots" content={noindex ? 'noindex' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="alternate" type="text/plain" title="LLM-readable summary" href="/llms.txt" />
     <link rel="me" href={profile.linkedin} />
     <link rel="me" href={profile.github} />
-    <meta name="theme-color" content="#F5F2EB" />
+    <meta name="theme-color" content="#BFDDF2" />
 
     <meta property="og:type" content="profile" />
     <meta property="profile:first_name" content="Tharun Kumar" />
@@ -122,7 +123,7 @@ const jsonLd = {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Hanken+Grotesk:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap"
     />
 
     <script is:inline>document.documentElement.classList.add('js');</script>

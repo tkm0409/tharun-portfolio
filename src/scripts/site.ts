@@ -102,7 +102,16 @@ function initMakerLife() {
   const walker = makers.find((m) => m.dataset.pose === 'walk');
   if (walker) {
     let frame = 0;
-    const step = () => { frame = 0; walker.style.setProperty('--step', ((1 - Math.cos(scrollY / 70)) / 2).toFixed(3)); };
+    const road = walker.closest<HTMLElement>('.road');
+    const step = () => {
+      frame = 0;
+      if (road) {
+        const r = road.getBoundingClientRect();
+        road.style.setProperty('--walk', Math.min(1, Math.max(0, (innerHeight - r.bottom) / (innerHeight - r.height))).toFixed(4));
+      }
+      walker.style.setProperty('--step', ((1 - Math.cos(scrollY / 70)) / 2).toFixed(3));
+    };
+    step();
     addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(step); }, { passive: true });
   }
 
@@ -138,41 +147,31 @@ function initNav() {
   sheet?.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', () => sheet.close()));
 }
 
-function initTimeline() {
-  const line = document.getElementById('timeline');
-  const fill = line?.querySelector<HTMLElement>('.fill');
-  if (!line || !fill) return;
-  if (reduceMotion()) { fill.style.setProperty('--p', '1'); return; }
-  let frame = 0;
-  const update = () => {
-    frame = 0;
-    const r = line.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight * 0.6 - r.top) / r.height));
-    fill.style.setProperty('--p', p.toFixed(3));
-  };
-  addEventListener('scroll', () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
-  update();
-}
-
 function initWork() {
-  $$<HTMLButtonElement>('#work .row-btn').forEach((b) =>
-    b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))));
   const rows = $$<HTMLLIElement>('#work .row');
+  const btns = $$<HTMLButtonElement>('#work .row-btn');
+  const wide = matchMedia('(min-width: 981px)');
+  // Wide screens always show exactly one story; narrow ones work as a plain accordion.
+  const open = (b?: HTMLButtonElement) => btns.forEach((x) => x.setAttribute('aria-expanded', String(x === b)));
+  btns.forEach((b) => b.addEventListener('click', () => {
+    if (wide.matches) return open(b);
+    b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'));
+  }));
+  const ensureOne = () => {
+    if (!wide.matches) return;
+    const shown = btns.filter((b) => !b.closest<HTMLElement>('.row')!.hidden);
+    open(shown.find((b) => b.getAttribute('aria-expanded') === 'true') ?? shown[0]);
+  };
+  wide.addEventListener('change', ensureOne);
   $$<HTMLButtonElement>('#work [data-filter]').forEach((b, _, all) => b.addEventListener('click', () => {
     all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     const f = b.dataset.filter;
     rows.forEach((r) => (r.hidden = f !== 'all' && r.dataset.kind !== f));
+    ensureOne();
   }));
 }
 
 function initGallery() {
-  const cards = $$<HTMLLIElement>('#recognition .card');
-  $$<HTMLButtonElement>('#recognition [data-gfilter]').forEach((b, _, all) => b.addEventListener('click', () => {
-    all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    const f = b.dataset.gfilter;
-    cards.forEach((c) => { c.hidden = f !== 'all' && c.dataset.kind !== f; if (!c.hidden) c.classList.add('in'); });
-  }));
-
   const lb = document.getElementById('lightbox') as HTMLDialogElement | null;
   const img = document.getElementById('lbImg') as HTMLImageElement | null;
   const cap = document.getElementById('lbCap');
@@ -189,7 +188,7 @@ function initGallery() {
     const nb = list[(i + 1) % list.length]; if (nb) new Image().src = nb.dataset.full!;
   };
   $$<HTMLButtonElement>('#recognition [data-open]').forEach((b) => b.addEventListener('click', () => {
-    list = $$<HTMLButtonElement>('#recognition .card:not([hidden]) [data-open]');
+    list = $$<HTMLButtonElement>('[data-open]', b.closest('[data-set]')!); // step through this wall or drawer only
     lb.showModal(); show(list.indexOf(b));
   }));
   lb.addEventListener('click', (e) => {
@@ -207,6 +206,69 @@ function initGallery() {
   img.addEventListener('pointerup', (e) => { const dx = e.clientX - x0; if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1); });
 }
 
+/** Gallery A: drawers slide open and shut. */
+function initDrawers() {
+  $$<HTMLButtonElement>('#recognition .front').forEach((b) => {
+    const tray = document.getElementById(b.getAttribute('aria-controls')!)!;
+    const sync = () => tray.classList.toggle('open', b.getAttribute('aria-expanded') === 'true');
+    b.addEventListener('click', () => { b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')); sync(); });
+    sync();
+  });
+}
+
+/** Gallery B: a magnifier over each drawing shows the photo underneath; a click keeps it. */
+function initLens() {
+  const plates = $$<HTMLButtonElement>('[data-lens]');
+  const radius = (b: HTMLElement) => Math.min(100, b.clientWidth * 0.24);
+  const lift = (b: HTMLElement) => {
+    b.classList.remove('ease');
+    b.style.setProperty('--r', `${radius(b) * 0.9}px`);
+    b.style.setProperty('--s', String(radius(b) / 100));
+    b.classList.add('on');
+  };
+  const drop = (b: HTMLElement) => { b.classList.remove('on'); b.style.setProperty('--r', '0px'); };
+  const at = (b: HTMLElement, e: PointerEvent) => {
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--x', `${e.clientX - r.left - b.clientLeft}px`);
+    b.style.setProperty('--y', `${e.clientY - r.top - b.clientTop}px`);
+  };
+  plates.forEach((b) => {
+    b.addEventListener('pointerenter', (e) => { b.dataset.used = ''; at(b, e); lift(b); });
+    b.addEventListener('pointermove', (e) => at(b, e));
+    b.addEventListener('pointerleave', () => drop(b));
+    b.addEventListener('pointercancel', () => drop(b));
+    b.addEventListener('click', () => {
+      b.classList.add('ease');
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+    });
+  });
+  // The photos are clipped to nothing until asked for, so lazy loading never fires by itself.
+  const load = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.querySelectorAll<HTMLImageElement>('.real img').forEach((im) => (im.loading = 'eager'));
+    load.unobserve(e.target);
+  }), { rootMargin: '600px 0px' });
+  plates.forEach((b) => load.observe(b));
+  // The lens passes over the first drawing once by itself, to show what it does.
+  const first = plates[0];
+  if (!first || reduceMotion()) return;
+  new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return;
+    o.disconnect();
+    const t0 = performance.now(), ms = 3600;
+    const step = (t: number) => {
+      const p = Math.min(1, (t - t0) / ms);
+      if ('used' in first.dataset) return;
+      if (p === 1) return drop(first);
+      first.style.setProperty('--x', `${18 + 62 * (0.5 - Math.cos(p * Math.PI) / 2)}%`);
+      first.style.setProperty('--y', `${40 + 8 * Math.sin(p * Math.PI * 2)}%`);
+      requestAnimationFrame(step);
+    };
+    lift(first); requestAnimationFrame(step);
+  }, { threshold: 0.6 }).observe(first);
+}
+
 function initContact() {
   const art = document.querySelector<HTMLElement>('#contact .art');
   if (!art) return;
@@ -220,9 +282,10 @@ export function initSite() {
   initReveal();
   initMakerLife();
   initNav();
-  initTimeline();
   initWork();
   initGallery();
+  initDrawers();
+  initLens();
   initContact();
   $$('[data-copy-email]').forEach((b) => b.addEventListener('click', () => copyEmail()));
 }
