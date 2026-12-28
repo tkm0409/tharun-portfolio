@@ -2,62 +2,48 @@
 import Maker from './Maker.astro';
 import { profile, stats } from '../data/site';
 ---
-<section class="hero wrap" id="intro" aria-labelledby="hero-title">
-  <p class="status"><i aria-hidden="true"></i>{profile.location} · {profile.availability}</p>
-  <h1 id="hero-title">
-    <span class="l">I build agentic</span>{' '}
-    <span class="l">AI systems that hold</span>{' '}
-    <span class="l">up in <em>production.</em></span>
-  </h1>
-  <div class="side">
-    <Maker pose="sit" label="The Maker, a hand-drawn character, sketching on a crate" class="hero-maker" />
+<section class="hero" id="intro" aria-labelledby="hero-title">
+  <div class="field">
+    <div class="wrap grid">
+      <div class="copy">
+        <h1 id="hero-title">I build agentic AI systems that hold up in production.</h1>
+        <p class="lede">
+          <b>{profile.role}</b> at <b>{profile.company}</b>. I take agentic systems from proof of concept to rollout:
+          multi-agent orchestration, LLMs grounded in live enterprise data, and guardrails that keep them honest.
+        </p>
+        <div class="links">
+          <a href="#work" class="btn">See selected work <span class="arrow" aria-hidden="true">→</span></a>
+          <button class="btn quiet" data-copy-email>Copy email</button>
+        </div>
+      </div>
+      <Maker pose="sit" label="The Maker, a hand-drawn character, sketching on a crate" class="hero-maker" />
+    </div>
   </div>
-  <p class="lede">
-    <b>{profile.role}</b> at <b>{profile.company}</b>. I take agentic systems from proof of concept to rollout:
-    multi-agent orchestration, LLMs grounded in live enterprise data, and guardrails that keep them honest.
-  </p>
-  <div class="links">
-    <a href="#work" class="link">See selected work <span class="arrow" aria-hidden="true">→</span></a>
-    <button class="link soft" data-copy-email>Copy email</button>
-  </div>
-  <dl class="facts">
+  <dl class="facts wrap">
     {stats.map((s) => <div><dt>{s.label}</dt><dd>{s.value}{s.suffix}</dd></div>)}
   </dl>
 </section>
 
 <style>
-  .hero { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; padding-top: clamp(40px, 7vw, 88px); }
-  .status { grid-column: 1 / 9; font-size: 15px; color: var(--ink-2); display: flex; gap: 10px; align-items: center; margin-bottom: clamp(28px, 4vw, 48px); }
-  .status i { width: 6px; height: 6px; border-radius: 50%; background: var(--terra); flex: none; }
-  h1 { grid-column: 1 / 9; font-size: clamp(46px, 6.6vw, 104px); line-height: .98; letter-spacing: -.03em; }
-  h1 .l { display: block; }
-  .js h1 .l { opacity: 0; transform: translateY(14px); animation: rise 1.3s var(--slow) forwards; }
-  .js h1 .l:nth-child(2) { animation-delay: .22s; }
-  .js h1 .l:nth-child(3) { animation-delay: .44s; }
-  @keyframes rise { to { opacity: 1; transform: none; } }
-  .side { grid-column: 9 / 13; grid-row: 1 / 4; align-self: end; display: flex; justify-content: flex-end; }
-  .side :global(.hero-maker) { width: min(100%, 360px); }
-  .lede { grid-column: 1 / 6; margin-top: 40px; color: var(--ink-2); font-size: 18px; max-width: 44ch; }
-  .lede b { color: var(--ink); font-weight: 500; }
-  .links { grid-column: 7 / 13; margin-top: 40px; display: flex; gap: 28px; justify-content: flex-end; align-items: end; }
-  .js .lede, .js .links { opacity: 0; animation: rise 1.3s .7s var(--slow) forwards; }
-  .facts { grid-column: 1 / 13; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(56px, 7vw, 96px); border-top: 1px solid var(--line); }
-  .facts div { padding: 22px 24px 0 0; display: flex; flex-direction: column-reverse; gap: 4px; }
-  .facts div + div { padding-left: 24px; border-left: 1px solid var(--line); }
-  dd { font: 300 clamp(40px, 4.4vw, 60px)/1 var(--serif); letter-spacing: -.02em; }
-  dt { font-size: 14px; color: var(--ink-2); }
+  .field { background: var(--sky); border-bottom: 1.75px solid var(--ink); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); column-gap: 40px; align-items: end; }
+  .copy { padding: clamp(40px, 6vw, 88px) 0 clamp(48px, 6vw, 88px); align-self: center; }
+  h1 { font-size: clamp(44px, 6.5vw, 96px); line-height: .96; letter-spacing: -.035em; word-spacing: .04em; }
+  .lede { margin-top: 32px; font-size: 19px; max-width: 34em; }
+  .lede b { font-weight: 600; }
+  .links { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; }
+  /* the crate stands on the edge of the colour field */
+  .grid :global(.hero-maker) { width: min(100%, 440px); justify-self: end; margin-bottom: calc(min(100%, 440px) * -.0866); }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 36px 0 0; }
+  .facts div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; }
+  dd { font-size: clamp(40px, 5vw, 68px); font-weight: 600; font-stretch: 88%; line-height: 1; letter-spacing: -.04em; }
+  dt { color: var(--ink-2); }
   @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; }
-    .status, h1, .side, .lede, .links, .facts { grid-column: 1; grid-row: auto; }
-    h1 .l { display: inline; }
-    .side { justify-content: center; margin-top: 28px; }
-    .side :global(.hero-maker) { width: min(66%, 260px); }
-    .lede { margin-top: 20px; }
-    .links { justify-content: flex-start; margin-top: 28px; }
-    .facts { grid-template-columns: 1fr 1fr; }
-    .facts div + div { padding-left: 0; border-left: 0; }
-    .facts div + div:nth-child(even) { padding-left: 18px; border-left: 1px solid var(--line); }
-    .facts div:nth-child(n + 3) { border-top: 1px solid var(--line); margin-top: 22px; }
-    .facts div { padding-bottom: 4px; justify-content: flex-end; }
+    .grid { grid-template-columns: 1fr; }
+    .copy { padding: 32px 0 8px; }
+    .lede { margin-top: 22px; font-size: 18px; }
+    .links { margin-top: 26px; }
+    .grid :global(.hero-maker) { width: min(74%, 290px); margin-bottom: calc(min(74%, 290px) * -.0866); }
+    .facts { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
   }
 </style>

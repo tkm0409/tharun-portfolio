@@ -27,8 +27,7 @@ export const navItems = [
     </div>
     <ul>{navItems.map((n) => <li><a href={`#${n.id}`} data-close>{n.label}</a></li>)}</ul>
     <div class="foot">
-      <a class="link" href={`mailto:${profile.email}`}>{profile.email}</a>
-      <span class="muted">{profile.location} · {profile.availability}</span>
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
     </div>
   </div>
 </dialog>

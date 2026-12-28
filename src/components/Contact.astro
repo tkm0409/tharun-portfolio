@@ -8,11 +8,11 @@ const links = [
   { label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
 ];
 ---
-<section class="section" id="contact" aria-labelledby="contact-title">
+<section class="contact" id="contact" aria-labelledby="contact-title">
   <div class="wrap grid">
     <div class="copy" data-reveal>
-      <h2 id="contact-title">Let's build something that <em>ships.</em></h2>
-      <p class="sub"><i aria-hidden="true"></i>{profile.availability}. Usually replies within a day.</p>
+      <h2 id="contact-title">Let's build something that ships.</h2>
+      <p class="sub">{profile.availability}. Usually replies within a day.</p>
       <button class="email" data-copy-email>
         <span class="addr">{profile.email}</span>
         <span class="hint">Copy</span>
@@ -35,31 +35,30 @@ const links = [
 </section>
 
 <style>
-  .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; align-items: end; }
-  .copy { grid-column: 1 / 8; }
-  h2 { font-size: clamp(42px, 6vw, 88px); }
-  .sub { display: flex; gap: 10px; align-items: center; color: var(--ink-2); margin-top: 22px; }
-  .sub i { width: 6px; height: 6px; border-radius: 50%; background: var(--terra); flex: none; }
-  .email { margin-top: 40px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; text-align: left; padding-bottom: 8px; border-bottom: 1px solid var(--ink); max-width: 100%; }
-  .addr { font: 300 clamp(24px, 3.2vw, 44px)/1.15 var(--serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
-  .hint { font-size: 14px; color: var(--ink-3); transition: color var(--quick); }
-  .email:hover .hint { color: var(--terra-ink); }
-  .links { margin-top: 36px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
-  .links a { display: grid; grid-template-columns: 1fr auto; padding: 14px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-  .k { font-size: 14px; color: var(--ink-3); }
-  .v { grid-column: 1; font-size: 16px; overflow-wrap: anywhere; }
-  .arr { grid-column: 2; grid-row: 1 / 3; align-self: center; transition: transform var(--quick) var(--slow); }
+  .contact { background: var(--sky); overflow: hidden; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); column-gap: 40px; align-items: end; }
+  .copy { padding: clamp(64px, 8vw, 120px) 0 clamp(56px, 6vw, 88px); }
+  h2 { font-size: clamp(44px, 6.5vw, 96px); line-height: .96; letter-spacing: -.04em; }
+  .sub { margin-top: 26px; font-size: 19px; }
+  .email { margin-top: 28px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; text-align: left; background: var(--ink); color: var(--white); border-radius: 14px; padding: 16px 22px; max-width: 100%; transition: transform var(--quick) var(--slow); }
+  .email:active { transform: scale(.98); }
+  .addr { font-size: clamp(18px, 2.3vw, 30px); font-weight: 600; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .hint { font-size: 15px; color: var(--sky); }
+  .links { margin-top: 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 18px 24px; }
+  .links a { display: inline-grid; grid-template-columns: auto auto; column-gap: 8px; text-decoration: none; }
+  .k { font-size: 15px; grid-column: 1 / 3; }
+  .v { font-weight: 600; overflow-wrap: anywhere; }
+  .arr { transition: transform var(--quick) var(--slow); }
   .links a:hover .arr { transform: translate(2px, -2px); }
-  .links a:hover .v { text-decoration: underline; text-decoration-color: var(--terra); text-underline-offset: 4px; }
-  .art { grid-column: 9 / 13; position: relative; }
-  .art :global(.maker) { width: min(100%, 300px); margin-left: auto; }
-  .note { position: absolute; right: 0; top: -8px; font: italic 15px var(--serif); background: var(--paper); border: 1px solid var(--sand); padding: 6px 10px; border-radius: 3px; opacity: 0; transform: translateY(8px); transition: opacity .6s var(--slow), transform .6s var(--slow); pointer-events: none; white-space: nowrap; }
+  .links a:hover .v { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .art { position: relative; }
+  .art :global(.maker) { width: min(100%, 400px); margin-left: auto; margin-bottom: calc(min(100%, 400px) * -.0866); }
+  .note { position: absolute; right: 0; top: -20px; font-size: 15px; font-weight: 500; background: var(--white); border: 1.75px solid var(--ink); padding: 6px 12px; border-radius: 10px; opacity: 0; transform: translateY(8px); transition: opacity .4s var(--slow), transform .4s var(--slow); pointer-events: none; white-space: nowrap; }
   .art:hover .note, .art.open .note { opacity: 1; transform: none; }
   @media (max-width: 860px) {
-    .grid { grid-template-columns: 1fr; row-gap: 40px; }
-    .copy, .art { grid-column: 1; }
-    .links { grid-template-columns: 1fr; }
-    .art :global(.maker) { width: min(60%, 230px); margin: 0 auto; }
+    .grid { grid-template-columns: 1fr; }
+    .copy { padding-bottom: 48px; }
+    .art :global(.maker) { width: min(66%, 260px); margin: 0 auto calc(min(66%, 260px) * -.0866); }
     .note { right: 50%; transform: translate(50%, 8px); }
     .art.open .note { transform: translate(50%, 0); }
   }

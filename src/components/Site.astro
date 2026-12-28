@@ -1,0 +1,26 @@
+---
+// The whole one-page site. The gallery is a slot so its two designs can be compared.
+import Nav from './Nav.astro';
+import Hero from './Hero.astro';
+import About from './About.astro';
+import Work from './Work.astro';
+import Toolkit from './Toolkit.astro';
+import Journey from './Journey.astro';
+import Certifications from './Certifications.astro';
+import Interests from './Interests.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+---
+<Nav />
+<main id="main">
+  <Hero />
+  <About />
+  <Work />
+  <Toolkit />
+  <Journey />
+  <slot name="gallery" />
+  <Certifications />
+  <Interests />
+  <Contact />
+</main>
+<Footer />
